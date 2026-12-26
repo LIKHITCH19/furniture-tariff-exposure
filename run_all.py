@@ -1,5 +1,5 @@
 """Rebuild everything after a download: clean, checks, SQL, charts,
-dashboard, Excel model. Stops if the data checks fail.
+dashboard, Excel model. Stops if a check fails.
 
 Downloading is separate (src/fetch_census.py, src/fetch_bls.py).
 """
@@ -15,6 +15,7 @@ STEPS = [
     "clean.py",
     "check_data.py",
     "run_analysis.py",
+    "check_estimates.py",
     "make_charts.py",
     "build_dashboard.py",
     "build_model.py",
