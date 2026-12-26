@@ -28,6 +28,15 @@ def load_tables(con):
         FROM read_csv_auto('{REF / "policy_phases.csv"}')
     """)
 
+    con.execute(f"""
+        CREATE OR REPLACE TABLE section232 AS
+        SELECT * FROM read_csv_auto('{REF / "section232.csv"}', types={{'hs6': 'VARCHAR'}})
+    """)
+    con.execute(f"""
+        CREATE OR REPLACE TABLE country_rates AS
+        SELECT * FROM read_csv_auto('{REF / "country_rates.csv"}')
+    """)
+
     bls = PROC / "bls_import_prices.csv"
     if bls.exists():
         con.execute(f"CREATE OR REPLACE TABLE bls_prices AS SELECT * FROM read_csv_auto('{bls}')")
