@@ -221,6 +221,52 @@ def price_vs_duty():
     save(fig, "price_vs_duty.png")
 
 
+def duty_by_program():
+    df = pd.read_csv(OUT / "09_ieepa_refund_estimate.csv", parse_dates=["month"])
+    m = df.groupby("month")[["duty_usd", "base_duty_usd", "s232_duty_usd", "ieepa_duty_usd"]].sum() / 1e6
+    # whatever is left is rounding plus five days of Section 122 in Feb 2026
+    m["other"] = (m["duty_usd"] - m[["base_duty_usd", "s232_duty_usd", "ieepa_duty_usd"]].sum(axis=1)).clip(lower=0)
+
+    fig, ax = plt.subplots(figsize=(10, 5.2))
+    labels = [d.strftime("%b\n%Y") if d.month in (2, 1) else d.strftime("%b") for d in m.index]
+    bottom = pd.Series(0.0, index=m.index)
+    parts = [("base_duty_usd", MUTED, "Duty at 2024 rates"),
+             ("s232_duty_usd", BLUE, "Section 232"),
+             ("ieepa_duty_usd", ORANGE, "IEEPA (refundable)")]
+    for col, color, name in parts:
+        ax.bar(labels, m[col], bottom=bottom, color=color, width=0.7, label=name,
+               edgecolor=SURFACE, linewidth=1.5, zorder=3)
+        bottom += m[col]
+    total = m["ieepa_duty_usd"].sum() / 1e3
+    ax.yaxis.set_major_formatter(mtick.StrMethodFormatter("${x:,.0f}M"))
+    ax.grid(axis="x", visible=False)
+    ax.set_title(f"About ${total:.1f}B of the furniture duty paid in these 13 months was IEEPA duty", pad=24)
+    subtitle(ax, "Estimated split of monthly duty on furniture imports, Feb 2025 to Feb 2026")
+    ax.legend(loc="upper left", ncol=3)
+    source_note(fig, "Source: US Census Bureau calculated duty; split estimated in sql/09_ieepa_refund_estimate.sql")
+    save(fig, "duty_by_program.png")
+
+
+def section232_step():
+    df = pd.read_csv(OUT / "08_section232_step.csv", dtype={"hs6": str}).sort_values("added_duty_usd")
+    df["label"] = df["covered_goods"] + "  (" + df["hs6"] + ")"
+
+    fig, ax = plt.subplots(figsize=(9.5, 3.6))
+    ax.barh(df["label"], df["added_duty_usd"] / 1e6, color=BLUE, height=0.55, zorder=3)
+    for i, r in enumerate(df.itertuples()):
+        ax.annotate(f"${r.added_duty_usd / 1e6:,.0f}M  (+{r.step_pts:.0f} pts on {r.covered_share:.0%} of the line)",
+                    (r.added_duty_usd / 1e6, i), xytext=(5, 0), textcoords="offset points",
+                    va="center", fontsize=8.5, color=INK)
+    ax.set_xlim(0, df["added_duty_usd"].max() / 1e6 * 1.75)
+    ax.xaxis.set_major_formatter(mtick.StrMethodFormatter("${x:,.0f}M"))
+    ax.grid(axis="y", visible=False)
+    total = df["added_duty_usd"].sum() / 1e6
+    ax.set_title(f"The Jan 1, 2027 increase would add about ${total:,.0f}M a year at current volumes", pad=24)
+    subtitle(ax, "Added Section 232 duty by product line, last 12 months of imports, suppliers without a negotiated cap")
+    source_note(fig)
+    save(fig, "section232_step.png")
+
+
 def main():
     print("writing charts:")
     duty_rate_by_month()
@@ -228,6 +274,8 @@ def main():
     duty_rate_by_country()
     extra_duty_by_product()
     price_vs_duty()
+    duty_by_program()
+    section232_step()
 
 
 if __name__ == "__main__":
