@@ -19,6 +19,7 @@ STEPS = [
     "make_charts.py",
     "build_dashboard.py",
     "build_model.py",
+    "export_tableau.py",
 ]
 
 if not RAW.exists():
