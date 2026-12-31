@@ -41,6 +41,17 @@ That is why the two value columns differ a little.
 Hand-built from `docs/tariff_timeline.md`. One row per policy phase with its
 first and last month; the last phase has no end month.
 
+## data/reference/section232.csv
+
+One row per HS6 line that has goods under Section 232, with the rate through
+2026 and the rate scheduled from Jan 1, 2027.
+
+## data/reference/country_rates.csv
+
+One row per supplier with a rate that differs from the default: the July 2026
+Section 301 rate (`s301_2026_rate`) and any negotiated Section 232 cap
+(`s232_cap`). A blank means the default applies.
+
 ## output/
 
 | File | Question it answers |
@@ -52,5 +63,21 @@ first and last month; the last phase has no end month.
 | `05_exposure_by_product.csv` | Rate change and extra duty per product line, last 12 months vs 2024 |
 | `06_rate_matrix.csv` | Latest 3-month effective rate per supplier x product line |
 | `07_price_vs_duty.csv` | BLS pre-duty price index next to a duty-inclusive version |
+| `08_section232_step.csv` | Covered share of each Section 232 line and the duty the Jan 1, 2027 rates would add |
+| `09_ieepa_refund_estimate.csv` | Duty by month, product and supplier for Feb 2025 - Feb 2026, split into 2024-rate, Section 232 and IEEPA parts |
 | `dashboard.html` | Interactive dashboard (open in a browser) |
-| `landed_cost_model.xlsx` | Landed-cost scenario model |
+| `landed_cost_model.xlsx` | Landed-cost scenarios, 2027 duty budget, pricing and refund estimate |
+
+## tableau/dashboard_data.csv
+
+Built by `src/export_tableau.py`. Long format, one row per data point, so
+every Tableau sheet uses the same source and filters on `chart`.
+
+| Column | What it is |
+|---|---|
+| `chart` | Which chart the row belongs to |
+| `month` | First day of the month, blank for charts without a time axis |
+| `category` | Product line or supplier |
+| `series` | Tariff program, policy phase, origin or budget case |
+| `value` | Dollars, or a rate as a decimal |
+| `note` | Label text for the Section 232 bars |
